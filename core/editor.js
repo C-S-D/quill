@@ -101,8 +101,7 @@ class Editor {
     this.scroll.deleteAt(index, length);
     return this.update(new Delta().retain(index).delete(length));
   }
-  formatLine(index, length) {
-    let formats = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
+  formatLine(index, length, formats = {}) {
     this.scroll.update();
     Object.keys(formats).forEach(format => {
       this.scroll.lines(index, Math.max(length, 1)).forEach(line => {
@@ -113,8 +112,7 @@ class Editor {
     const delta = new Delta().retain(index).retain(length, cloneDeep(formats));
     return this.update(delta);
   }
-  formatText(index, length) {
-    let formats = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
+  formatText(index, length, formats = {}) {
     Object.keys(formats).forEach(format => {
       this.scroll.formatAt(index, length, format, formats[format]);
     });
@@ -129,8 +127,7 @@ class Editor {
       return delta.concat(line.delta());
     }, new Delta());
   }
-  getFormat(index) {
-    let length = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 0;
+  getFormat(index, length = 0) {
     let lines = [];
     let leaves = [];
     if (length === 0) {
@@ -189,8 +186,7 @@ class Editor {
       [embed]: value
     }));
   }
-  insertText(index, text) {
-    let formats = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
+  insertText(index, text, formats = {}) {
     text = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
     this.scroll.insertAt(index, text);
     Object.keys(formats).forEach(format => {
@@ -221,9 +217,7 @@ class Editor {
     const delta = new Delta().retain(index).concat(diff);
     return this.applyDelta(delta);
   }
-  update(change) {
-    let mutations = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : [];
-    let selectionInfo = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : undefined;
+  update(change, mutations = [], selectionInfo = undefined) {
     const oldDelta = this.delta;
     if (mutations.length === 1 && mutations[0].type === 'characterData' &&
     // @ts-expect-error Fix me later
@@ -288,8 +282,7 @@ function convertListHTML(items, lastIndent, types) {
   const [endTag] = getListType(types.pop());
   return `</li></${endTag}>${convertListHTML(items, lastIndent - 1, types)}`;
 }
-function convertHTML(blot, index, length) {
-  let isRoot = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : false;
+function convertHTML(blot, index, length, isRoot = false) {
   if ('html' in blot && typeof blot.html === 'function') {
     return blot.html(index, length);
   }
@@ -372,11 +365,10 @@ function normalizeDelta(delta) {
     return normalizedDelta.push(op);
   }, new Delta());
 }
-function shiftRange(_ref, amount) {
-  let {
-    index,
-    length
-  } = _ref;
+function shiftRange({
+  index,
+  length
+}, amount) {
   return new Range(index + amount, length);
 }
 function splitOpLines(ops) {

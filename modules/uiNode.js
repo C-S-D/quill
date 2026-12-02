@@ -32,11 +32,10 @@ class UINode extends Module {
       key: ['ArrowLeft', 'ArrowRight'],
       offset: 0,
       shiftKey: null,
-      handler(range, _ref) {
-        let {
-          line,
-          event
-        } = _ref;
+      handler(range, {
+        line,
+        event
+      }) {
         if (!(line instanceof ParentBlot) || !line.uiNode) {
           return true;
         }

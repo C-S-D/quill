@@ -4,10 +4,7 @@ import logger from './logger.js';
 const debug = logger('quill:events');
 const EVENTS = ['selectionchange', 'mousedown', 'mouseup', 'click'];
 EVENTS.forEach(eventName => {
-  document.addEventListener(eventName, function () {
-    for (var _len = arguments.length, args = new Array(_len), _key = 0; _key < _len; _key++) {
-      args[_key] = arguments[_key];
-    }
+  document.addEventListener(eventName, (...args) => {
     Array.from(document.querySelectorAll('.ql-container')).forEach(node => {
       const quill = instances.get(node);
       if (quill && quill.emitter) {
@@ -42,23 +39,16 @@ class Emitter extends EventEmitter {
     this.domListeners = {};
     this.on('error', debug.error);
   }
-  emit() {
-    for (var _len2 = arguments.length, args = new Array(_len2), _key2 = 0; _key2 < _len2; _key2++) {
-      args[_key2] = arguments[_key2];
-    }
+  emit(...args) {
     debug.log.call(debug, ...args);
     // @ts-expect-error
     return super.emit(...args);
   }
-  handleDOM(event) {
-    for (var _len3 = arguments.length, args = new Array(_len3 > 1 ? _len3 - 1 : 0), _key3 = 1; _key3 < _len3; _key3++) {
-      args[_key3 - 1] = arguments[_key3];
-    }
-    (this.domListeners[event.type] || []).forEach(_ref => {
-      let {
-        node,
-        handler
-      } = _ref;
+  handleDOM(event, ...args) {
+    (this.domListeners[event.type] || []).forEach(({
+      node,
+      handler
+    }) => {
       if (event.target === node || node.contains(event.target)) {
         handler(event, ...args);
       }

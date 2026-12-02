@@ -157,9 +157,7 @@ class BaseTooltip extends Tooltip {
     this.hide();
     this.restoreFocus();
   }
-  edit() {
-    let mode = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 'link';
-    let preview = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : null;
+  edit(mode = 'link', preview = null) {
     this.root.classList.remove('ql-hidden');
     this.root.classList.add('ql-editing');
     if (this.textbox == null) return;
@@ -241,8 +239,7 @@ function extractVideoUrl(url) {
   }
   return url;
 }
-function fillSelect(select, values) {
-  let defaultValue = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : false;
+function fillSelect(select, values, defaultValue = false) {
   values.forEach(value => {
     const option = document.createElement('option');
     if (value === defaultValue) {

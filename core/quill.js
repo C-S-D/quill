@@ -53,8 +53,7 @@ class Quill {
     }
     logger.level(limit);
   }
-  static find(node) {
-    let bubble = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
+  static find(node, bubble = false) {
     return instances.get(node) || globalRegistry.find(node, bubble);
   }
   static import(name) {
@@ -63,10 +62,10 @@ class Quill {
     }
     return this.imports[name];
   }
-  static register() {
-    if (typeof (arguments.length <= 0 ? undefined : arguments[0]) !== 'string') {
-      const target = arguments.length <= 0 ? undefined : arguments[0];
-      const overwrite = !!(arguments.length <= 1 ? undefined : arguments[1]);
+  static register(...args) {
+    if (typeof args[0] !== 'string') {
+      const target = args[0];
+      const overwrite = !!args[1];
       const name = 'attrName' in target ? target.attrName : target.blotName;
       if (typeof name === 'string') {
         // Shortcut for formats:
@@ -78,9 +77,9 @@ class Quill {
         });
       }
     } else {
-      const path = arguments.length <= 0 ? undefined : arguments[0];
-      const target = arguments.length <= 1 ? undefined : arguments[1];
-      const overwrite = !!(arguments.length <= 2 ? undefined : arguments[2]);
+      const path = args[0];
+      const target = args[1];
+      const overwrite = !!args[2];
       if (this.imports[path] != null && !overwrite) {
         debug.warn(`Overwriting ${path} with`, target);
       }
@@ -93,8 +92,7 @@ class Quill {
       }
     }
   }
-  constructor(container) {
-    let options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
+  constructor(container, options = {}) {
     this.options = expandConfig(container, options);
     this.container = this.options.container;
     if (this.container == null) {
@@ -174,8 +172,7 @@ class Quill {
     }
     this.allowReadOnlyEdits = false;
   }
-  addContainer(container) {
-    let refNode = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : null;
+  addContainer(container, refNode = null) {
     if (typeof container === 'string') {
       const className = container;
       container = document.createElement('div');
@@ -203,20 +200,17 @@ class Quill {
     this.allowReadOnlyEdits = false;
     return value;
   }
-  enable() {
-    let enabled = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : true;
+  enable(enabled = true) {
     this.scroll.enable(enabled);
     this.container.classList.toggle('ql-disabled', !enabled);
   }
-  focus() {
-    let options = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
+  focus(options = {}) {
     this.selection.focus();
     if (!options.preventScroll) {
       this.scrollSelectionIntoView();
     }
   }
-  format(name, value) {
-    let source = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : Emitter.sources.API;
+  format(name, value, source = Emitter.sources.API) {
     return modify.call(this, () => {
       const range = this.getSelection(true);
       let change = new Delta();
@@ -257,8 +251,7 @@ class Quill {
       return this.editor.formatText(index, length, formats);
     }, source, index, 0);
   }
-  getBounds(index) {
-    let length = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 0;
+  getBounds(index, length = 0) {
     let bounds = null;
     if (typeof index === 'number') {
       bounds = this.selection.getBounds(index, length);
@@ -276,15 +269,11 @@ class Quill {
       width: bounds.width
     };
   }
-  getContents() {
-    let index = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 0;
-    let length = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : this.getLength() - index;
+  getContents(index = 0, length = this.getLength() - index) {
     [index, length] = overload(index, length);
     return this.editor.getContents(index, length);
   }
-  getFormat() {
-    let index = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : this.getSelection(true);
-    let length = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 0;
+  getFormat(index = this.getSelection(true), length = 0) {
     if (typeof index === 'number') {
       return this.editor.getFormat(index, length);
     }
@@ -302,9 +291,7 @@ class Quill {
   getLine(index) {
     return this.scroll.line(index);
   }
-  getLines() {
-    let index = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 0;
-    let length = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : Number.MAX_VALUE;
+  getLines(index = 0, length = Number.MAX_VALUE) {
     if (typeof index !== 'number') {
       return this.scroll.lines(index.index, index.length);
     }
@@ -313,15 +300,12 @@ class Quill {
   getModule(name) {
     return this.theme.modules[name];
   }
-  getSelection() {
-    let focus = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : false;
+  getSelection(focus = false) {
     if (focus) this.focus();
     this.update(); // Make sure we access getRange with editor in consistent state
     return this.selection.getRange()[0];
   }
-  getSemanticHTML() {
-    let index = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 0;
-    let length = arguments.length > 1 ? arguments[1] : undefined;
+  getSemanticHTML(index = 0, length) {
     if (typeof index === 'number') {
       length = length ?? this.getLength() - index;
     }
@@ -329,9 +313,7 @@ class Quill {
     [index, length] = overload(index, length);
     return this.editor.getHTML(index, length);
   }
-  getText() {
-    let index = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 0;
-    let length = arguments.length > 1 ? arguments[1] : undefined;
+  getText(index = 0, length) {
     if (typeof index === 'number') {
       length = length ?? this.getLength() - index;
     }
@@ -342,8 +324,7 @@ class Quill {
   hasFocus() {
     return this.selection.hasFocus();
   }
-  insertEmbed(index, embed, value) {
-    let source = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : Quill.sources.API;
+  insertEmbed(index, embed, value, source = Quill.sources.API) {
     return modify.call(this, () => {
       return this.editor.insertEmbed(index, embed, value);
     }, source, index);
@@ -360,14 +341,14 @@ class Quill {
   isEnabled() {
     return this.scroll.isEnabled();
   }
-  off() {
-    return this.emitter.off(...arguments);
+  off(...args) {
+    return this.emitter.off(...args);
   }
-  on() {
-    return this.emitter.on(...arguments);
+  on(...args) {
+    return this.emitter.on(...args);
   }
-  once() {
-    return this.emitter.once(...arguments);
+  once(...args) {
+    return this.emitter.once(...args);
   }
   removeFormat(index, length, source) {
     [index, length,, source] = overload(index, length, source);
@@ -375,8 +356,7 @@ class Quill {
       return this.editor.removeFormat(index, length);
     }, source, index);
   }
-  scrollRectIntoView(rect) {
-    let options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
+  scrollRectIntoView(rect, options = {}) {
     scrollRectIntoView(this.root, rect, options);
   }
 
@@ -392,16 +372,14 @@ class Quill {
    * Scroll the current selection into the visible area.
    * If the selection is already visible, no scrolling will occur.
    */
-  scrollSelectionIntoView() {
-    let options = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
+  scrollSelectionIntoView(options = {}) {
     const range = this.selection.lastRange;
     const bounds = range && this.selection.getBounds(range.index, range.length);
     if (bounds) {
       this.scrollRectIntoView(bounds, options);
     }
   }
-  setContents(delta) {
-    let source = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : Emitter.sources.API;
+  setContents(delta, source = Emitter.sources.API) {
     return modify.call(this, () => {
       delta = new Delta(delta);
       const length = this.getLength();
@@ -426,20 +404,17 @@ class Quill {
       }
     }
   }
-  setText(text) {
-    let source = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : Emitter.sources.API;
+  setText(text, source = Emitter.sources.API) {
     const delta = new Delta().insert(text);
     return this.setContents(delta, source);
   }
-  update() {
-    let source = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : Emitter.sources.USER;
+  update(source = Emitter.sources.USER) {
     const change = this.scroll.update(source); // Will update selection before selection.update() does if text changes
     this.selection.update(source);
     // TODO this is usually undefined
     return change;
   }
-  updateContents(delta) {
-    let source = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : Emitter.sources.API;
+  updateContents(delta, source = Emitter.sources.API) {
     return modify.call(this, () => {
       delta = new Delta(delta);
       return this.editor.applyDelta(delta);
@@ -450,13 +425,10 @@ function resolveSelector(selector) {
   return typeof selector === 'string' ? document.querySelector(selector) : selector;
 }
 function expandModuleConfig(config) {
-  return Object.entries(config ?? {}).reduce((expanded, _ref) => {
-    let [key, value] = _ref;
-    return {
-      ...expanded,
-      [key]: value === true ? {} : value
-    };
-  }, {});
+  return Object.entries(config ?? {}).reduce((expanded, [key, value]) => ({
+    ...expanded,
+    [key]: value === true ? {} : value
+  }), {});
 }
 function omitUndefinedValuesFromOptions(obj) {
   return Object.fromEntries(Object.entries(obj).filter(entry => entry[1] !== undefined));
@@ -508,8 +480,7 @@ function expandConfig(containerOrSelector, options) {
     registry,
     container,
     theme,
-    modules: Object.entries(modules).reduce((modulesWithDefaults, _ref2) => {
-      let [name, value] = _ref2;
+    modules: Object.entries(modules).reduce((modulesWithDefaults, [name, value]) => {
       if (!value) return modulesWithDefaults;
       const moduleClass = Quill.import(`modules/${name}`);
       if (moduleClass == null) {

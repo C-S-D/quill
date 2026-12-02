@@ -9,9 +9,7 @@ class Uploader extends Module {
       let native = null;
       if (document.caretRangeFromPoint) {
         native = document.caretRangeFromPoint(e.clientX, e.clientY);
-        // @ts-expect-error
       } else if (document.caretPositionFromPoint) {
-        // @ts-expect-error
         const position = document.caretPositionFromPoint(e.clientX, e.clientY);
         native = document.createRange();
         native.setStart(position.offsetNode, position.offset);

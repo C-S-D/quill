@@ -24,8 +24,7 @@ class Input extends Module {
       quill: this.quill
     });
   }
-  replaceText(range) {
-    let text = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : '';
+  replaceText(range, text = '') {
     if (range.length === 0) return false;
     if (text) {
       // Follow the native behavior that inherits the formats of the first character

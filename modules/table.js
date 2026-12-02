@@ -9,8 +9,8 @@ class Table extends Module {
     Quill.register(TableBody);
     Quill.register(TableContainer);
   }
-  constructor() {
-    super(...arguments);
+  constructor(...args) {
+    super(...args);
     this.listenBalanceCells();
   }
   balanceTables() {
@@ -41,8 +41,7 @@ class Table extends Module {
     this.quill.update(Quill.sources.USER);
     this.quill.setSelection(offset, Quill.sources.SILENT);
   }
-  getTable() {
-    let range = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : this.quill.getSelection();
+  getTable(range = this.quill.getSelection()) {
     if (range == null) return [null, null, null, -1];
     const [cell, offset] = this.quill.getLine(range.index);
     if (cell == null || cell.statics.blotName !== TableCell.blotName) {

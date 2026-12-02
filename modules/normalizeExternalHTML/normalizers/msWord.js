@@ -54,9 +54,9 @@ const normalizeListItem = doc => {
       // Different id means the next item doesn't belong to this group.
       listItems[0].id === current.id ? listItems.shift() : null;
     }
-    const ul = document.createElement('ul');
+    const ul = doc.createElement('ul');
     childListItems.forEach(listItem => {
-      const li = document.createElement('li');
+      const li = doc.createElement('li');
       li.setAttribute('data-list', listItem.type);
       if (listItem.indent > 1) {
         li.setAttribute('class', `ql-indent-${listItem.indent - 1}`);
@@ -71,10 +71,9 @@ const normalizeListItem = doc => {
     if (element) {
       parentNode?.replaceChild(ul, element);
     }
-    childListItems.slice(1).forEach(_ref => {
-      let {
-        element: e
-      } = _ref;
+    childListItems.slice(1).forEach(({
+      element: e
+    }) => {
       parentNode?.removeChild(e);
     });
   }

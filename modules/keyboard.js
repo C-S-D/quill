@@ -84,9 +84,7 @@ class Keyboard extends Module {
     }, this.handleBackspace);
     this.listen();
   }
-  addBinding(keyBinding) {
-    let context = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
-    let handler = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
+  addBinding(keyBinding, context = {}, handler = {}) {
     const binding = normalize(keyBinding);
     if (binding == null) {
       debug.warn('Attempted to add invalid keyboard binding', binding);
@@ -538,10 +536,9 @@ function makeCodeBlockHandler(indent) {
     format: {
       'code-block': true
     },
-    handler(range, _ref) {
-      let {
-        event
-      } = _ref;
+    handler(range, {
+      event
+    }) {
       const CodeBlock = this.quill.scroll.query('code-block');
       // @ts-expect-error
       const {
@@ -565,7 +562,6 @@ function makeCodeBlockHandler(indent) {
           } else {
             length += TAB.length;
           }
-          // @ts-expect-error Fix me later
         } else if (line.domNode.textContent.startsWith(TAB)) {
           line.deleteAt(0, TAB.length);
           if (i === 0) {
@@ -676,11 +672,10 @@ function normalize(binding) {
 }
 
 // TODO: Move into quill.ts or editor.ts
-function deleteRange(_ref2) {
-  let {
-    quill,
-    range
-  } = _ref2;
+function deleteRange({
+  quill,
+  range
+}) {
   const lines = quill.getLines(range);
   let formats = {};
   if (lines.length > 1) {

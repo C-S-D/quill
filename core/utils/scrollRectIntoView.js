@@ -29,8 +29,7 @@ const getScrollDistance = (targetStart, targetEnd, scrollStart, scrollEnd, scrol
   }
   return 0;
 };
-const scrollRectIntoView = function (root, targetRect) {
-  let options = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
+const scrollRectIntoView = (root, targetRect, options = {}) => {
   const document = root.ownerDocument;
   let rect = targetRect;
   const records = [];
@@ -87,12 +86,11 @@ const scrollRectIntoView = function (root, targetRect) {
   if (options.smooth) {
     // Revert all the changes in the scroll position
     // and then scroll to the target position with smooth animation
-    records.forEach(_ref => {
-      let {
-        element,
-        top,
-        left
-      } = _ref;
+    records.forEach(({
+      element,
+      top,
+      left
+    }) => {
       element.scrollBy({
         top: -top,
         left: -left,

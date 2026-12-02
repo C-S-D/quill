@@ -123,8 +123,7 @@ class Picker {
     // @ts-expect-error
     this.options.setAttribute('aria-hidden', 'true');
   }
-  selectItem(item) {
-    let trigger = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
+  selectItem(item, trigger = false) {
     const selected = this.container.querySelector('.ql-selected');
     if (item === selected) return;
     if (selected != null) {

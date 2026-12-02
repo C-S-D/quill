@@ -33,20 +33,17 @@ class Clipboard extends Module {
     this.quill.root.addEventListener('cut', e => this.onCaptureCopy(e, true));
     this.quill.root.addEventListener('paste', this.onCapturePaste.bind(this));
     this.matchers = [];
-    CLIPBOARD_CONFIG.concat(this.options.matchers ?? []).forEach(_ref => {
-      let [selector, matcher] = _ref;
+    CLIPBOARD_CONFIG.concat(this.options.matchers ?? []).forEach(([selector, matcher]) => {
       this.addMatcher(selector, matcher);
     });
   }
   addMatcher(selector, matcher) {
     this.matchers.push([selector, matcher]);
   }
-  convert(_ref2) {
-    let {
-      html,
-      text
-    } = _ref2;
-    let formats = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
+  convert({
+    html,
+    text
+  }, formats = {}) {
     if (formats[CodeBlock.blotName]) {
       return new Delta().insert(text || '', {
         [CodeBlock.blotName]: formats[CodeBlock.blotName]
@@ -73,8 +70,7 @@ class Clipboard extends Module {
     const [elementMatchers, textMatchers] = this.prepareMatching(container, nodeMatches);
     return traverse(this.quill.scroll, container, elementMatchers, textMatchers, nodeMatches);
   }
-  dangerouslyPasteHTML(index, html) {
-    let source = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : Quill.sources.API;
+  dangerouslyPasteHTML(index, html, source = Quill.sources.API) {
     if (typeof index === 'string') {
       const delta = this.convert({
         html: index,
@@ -92,8 +88,7 @@ class Clipboard extends Module {
       this.quill.setSelection(index + paste.length(), Quill.sources.SILENT);
     }
   }
-  onCaptureCopy(e) {
-    let isCut = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
+  onCaptureCopy(e, isCut = false) {
     if (e.defaultPrevented) return;
     e.preventDefault();
     const [range] = this.quill.selection.getRange();
@@ -158,11 +153,10 @@ class Clipboard extends Module {
       text
     };
   }
-  onPaste(range, _ref3) {
-    let {
-      text,
-      html
-    } = _ref3;
+  onPaste(range, {
+    text,
+    html
+  }) {
     const formats = this.quill.getFormat(range.index);
     const pastedDelta = this.convert({
       text,
@@ -305,10 +299,7 @@ function matchAttributor(node, delta, scroll) {
       formats[attr.attrName] = attr.value(node) || undefined;
     }
   });
-  return Object.entries(formats).reduce((newDelta, _ref4) => {
-    let [name, value] = _ref4;
-    return applyFormat(newDelta, name, value, scroll);
-  }, delta);
+  return Object.entries(formats).reduce((newDelta, [name, value]) => applyFormat(newDelta, name, value, scroll), delta);
 }
 function matchBlot(node, delta, scroll) {
   const match = scroll.query(node);
@@ -425,10 +416,7 @@ function matchStyles(node, delta, scroll) {
   parseInt(style.fontWeight, 10) >= 700) {
     formats.bold = true;
   }
-  delta = Object.entries(formats).reduce((newDelta, _ref5) => {
-    let [name, value] = _ref5;
-    return applyFormat(newDelta, name, value, scroll);
-  }, delta);
+  delta = Object.entries(formats).reduce((newDelta, [name, value]) => applyFormat(newDelta, name, value, scroll), delta);
   // @ts-expect-error
   if (parseFloat(style.textIndent || 0) > 0) {
     // Could be 0.5in

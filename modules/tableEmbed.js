@@ -31,11 +31,10 @@ export const composePosition = (delta, index) => {
   }
   return newIndex;
 };
-const compactCellData = _ref => {
-  let {
-    content,
-    attributes
-  } = _ref;
+const compactCellData = ({
+  content,
+  attributes
+}) => {
   const data = {};
   if (content.length() > 0) {
     data.content = content.ops;
@@ -45,12 +44,11 @@ const compactCellData = _ref => {
   }
   return Object.keys(data).length > 0 ? data : null;
 };
-const compactTableData = _ref2 => {
-  let {
-    rows,
-    columns,
-    cells
-  } = _ref2;
+const compactTableData = ({
+  rows,
+  columns,
+  cells
+}) => {
   const data = {};
   if (rows.length() > 0) {
     data.rows = rows.ops;
@@ -63,11 +61,10 @@ const compactTableData = _ref2 => {
   }
   return data;
 };
-const reindexCellIdentities = (cells, _ref3) => {
-  let {
-    rows,
-    columns
-  } = _ref3;
+const reindexCellIdentities = (cells, {
+  rows,
+  columns
+}) => {
   const reindexedCells = {};
   Object.keys(cells).forEach(identity => {
     let [row, column] = parseCellIdentity(identity);

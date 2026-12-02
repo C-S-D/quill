@@ -16,10 +16,9 @@ class Scroll extends ScrollBlot {
   static tagName = 'DIV';
   static defaultChild = Block;
   static allowedChildren = [Block, BlockEmbed, Container];
-  constructor(registry, domNode, _ref) {
-    let {
-      emitter
-    } = _ref;
+  constructor(registry, domNode, {
+    emitter
+  }) {
     super(registry, domNode);
     this.emitter = emitter;
     this.batch = false;
@@ -64,8 +63,7 @@ class Scroll extends ScrollBlot {
     }
     this.optimize();
   }
-  enable() {
-    let enabled = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : true;
+  enable(enabled = true) {
     this.domNode.setAttribute('contenteditable', enabled ? 'true' : 'false');
   }
   formatAt(index, length, format, value) {
@@ -168,9 +166,7 @@ class Scroll extends ScrollBlot {
     // @ts-expect-error TODO: make descendant() generic
     return this.descendant(isLine, index);
   }
-  lines() {
-    let index = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 0;
-    let length = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : Number.MAX_VALUE;
+  lines(index = 0, length = Number.MAX_VALUE) {
     const getLines = (blot, blotIndex, blotLength) => {
       let lines = [];
       let lengthLeft = blotLength;
@@ -186,9 +182,7 @@ class Scroll extends ScrollBlot {
     };
     return getLines(this, index, length);
   }
-  optimize() {
-    let mutations = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : [];
-    let context = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
+  optimize(mutations = [], context = {}) {
     if (this.batch) return;
     super.optimize(mutations, context);
     if (mutations.length > 0) {
@@ -215,10 +209,9 @@ class Scroll extends ScrollBlot {
     if (!Array.isArray(mutations)) {
       mutations = this.observer.takeRecords();
     }
-    mutations = mutations.filter(_ref2 => {
-      let {
-        target
-      } = _ref2;
+    mutations = mutations.filter(({
+      target
+    }) => {
       const blot = this.find(target, true);
       return blot && !isUpdatable(blot);
     });
@@ -297,8 +290,7 @@ class Scroll extends ScrollBlot {
   createBlock(attributes, refBlot) {
     let blotName;
     const formats = {};
-    Object.entries(attributes).forEach(_ref3 => {
-      let [key, value] = _ref3;
+    Object.entries(attributes).forEach(([key, value]) => {
       const isBlockBlot = this.query(key, Scope.BLOCK & Scope.BLOT) != null;
       if (isBlockBlot) {
         blotName = key;
@@ -309,8 +301,7 @@ class Scroll extends ScrollBlot {
     const block = this.create(blotName || this.statics.defaultChild.blotName, blotName ? attributes[blotName] : undefined);
     this.insertBefore(block, refBlot || undefined);
     const length = block.length();
-    Object.entries(formats).forEach(_ref4 => {
-      let [key, value] = _ref4;
+    Object.entries(formats).forEach(([key, value]) => {
       block.formatAt(0, length, key, value);
     });
     return block;

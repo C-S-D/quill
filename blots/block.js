@@ -85,8 +85,7 @@ class Block extends BlockBlot {
     super.removeChild(child);
     this.cache = {};
   }
-  split(index) {
-    let force = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
+  split(index, force = false) {
     if (force && (index === 0 || index >= this.length() - NEWLINE_LENGTH)) {
       const clone = this.clone();
       if (index === 0) {
@@ -150,8 +149,7 @@ class BlockEmbed extends EmbedBlot {
 BlockEmbed.scope = Scope.BLOCK_BLOT;
 // It is important for cursor behavior BlockEmbeds use tags that are block level elements
 
-function blockDelta(blot) {
-  let filter = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+function blockDelta(blot, filter = true) {
   return blot.descendants(LeafBlot).reduce((delta, leaf) => {
     if (leaf.length() === 0) {
       return delta;
@@ -159,9 +157,7 @@ function blockDelta(blot) {
     return delta.insert(leaf.value(), bubbleFormats(leaf, {}, filter));
   }, new Delta()).insert('\n', bubbleFormats(blot));
 }
-function bubbleFormats(blot) {
-  let formats = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
-  let filter = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : true;
+function bubbleFormats(blot, formats = {}, filter = true) {
   if (blot == null) return formats;
   if ('formats' in blot && typeof blot.formats === 'function') {
     formats = {

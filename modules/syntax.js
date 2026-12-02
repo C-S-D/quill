@@ -39,9 +39,9 @@ class CodeToken extends Inline {
       this.domNode.classList.remove(this.statics.className);
     }
   }
-  optimize() {
+  optimize(...args) {
     // @ts-expect-error
-    super.optimize(...arguments);
+    super.optimize(...args);
     if (!TokenAttributor.value(this.domNode)) {
       this.unwrap();
     }
@@ -98,8 +98,7 @@ class SyntaxCodeBlockContainer extends CodeBlockContainer {
     }
     super.formatAt(index, length, name, value);
   }
-  highlight(highlight) {
-    let forced = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
+  highlight(highlight, forced = false) {
     if (this.children.head == null) return;
     const nodes = Array.from(this.domNode.childNodes).filter(node => node !== this.uiNode);
     const text = `${nodes.map(node => node.textContent).join('\n')}\n`;
@@ -111,11 +110,10 @@ class SyntaxCodeBlockContainer extends CodeBlockContainer {
           return delta.concat(blockDelta(child, false));
         }, new Delta());
         const delta = highlight(text, language);
-        oldDelta.diff(delta).reduce((index, _ref) => {
-          let {
-            retain,
-            attributes
-          } = _ref;
+        oldDelta.diff(delta).reduce((index, {
+          retain,
+          attributes
+        }) => {
           // Should be all retains
           if (!retain) return index;
           if (attributes) {
@@ -177,10 +175,9 @@ class Syntax extends Module {
       throw new Error('Syntax module requires highlight.js. Please include the library on the page before Quill.');
     }
     // @ts-expect-error Fix me later
-    this.languages = this.options.languages.reduce((memo, _ref2) => {
-      let {
-        key
-      } = _ref2;
+    this.languages = this.options.languages.reduce((memo, {
+      key
+    }) => {
       memo[key] = true;
       return memo;
     }, {});
@@ -193,11 +190,10 @@ class Syntax extends Module {
       if (!(blot instanceof SyntaxCodeBlockContainer)) return;
       const select = this.quill.root.ownerDocument.createElement('select');
       // @ts-expect-error Fix me later
-      this.options.languages.forEach(_ref3 => {
-        let {
-          key,
-          label
-        } = _ref3;
+      this.options.languages.forEach(({
+        key,
+        label
+      }) => {
         const option = select.ownerDocument.createElement('option');
         option.textContent = label;
         option.setAttribute('value', key);
@@ -228,9 +224,7 @@ class Syntax extends Module {
       }, this.options.interval);
     });
   }
-  highlight() {
-    let blot = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : null;
-    let force = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
+  highlight(blot = null, force = false) {
     if (this.quill.selection.composing) return;
     this.quill.update(Quill.sources.USER);
     const range = this.quill.getSelection();
@@ -243,8 +237,7 @@ class Syntax extends Module {
       this.quill.setSelection(range, Quill.sources.SILENT);
     }
   }
-  highlightBlot(text) {
-    let language = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 'plain';
+  highlightBlot(text, language = 'plain') {
     language = this.languages[language] ? language : 'plain';
     if (language === 'plain') {
       return escapeText(text).split('\n').reduce((delta, line, i) => {

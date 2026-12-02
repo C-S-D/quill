@@ -4,8 +4,7 @@ import Emitter from './emitter.js';
 import logger from './logger.js';
 const debug = logger('quill:selection');
 export class Range {
-  constructor(index) {
-    let length = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 0;
+  constructor(index, length = 0) {
     this.index = index;
     this.length = length;
   }
@@ -114,8 +113,7 @@ class Selection {
     this.setNativeRange(this.cursor.textNode, this.cursor.textNode.data.length);
     this.update();
   }
-  getBounds(index) {
-    let length = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 0;
+  getBounds(index, length = 0) {
     const scrollLength = this.scroll.length();
     index = Math.min(index, scrollLength - 1);
     length = Math.min(index + length, scrollLength - 1) - index;
@@ -278,10 +276,7 @@ class Selection {
     };
     return [...getPosition(range.index, false), ...getPosition(range.index + range.length, true)];
   }
-  setNativeRange(startNode, startOffset) {
-    let endNode = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : startNode;
-    let endOffset = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : startOffset;
-    let force = arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : false;
+  setNativeRange(startNode, startOffset, endNode = startNode, endOffset = startOffset, force = false) {
     debug.info('setNativeRange', startNode, startOffset, endNode, endOffset);
     if (startNode != null && (this.root.parentNode == null || startNode.parentNode == null ||
     // @ts-expect-error Fix me later
@@ -321,9 +316,7 @@ class Selection {
       this.root.blur();
     }
   }
-  setRange(range) {
-    let force = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
-    let source = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : Emitter.sources.API;
+  setRange(range, force = false, source = Emitter.sources.API) {
     if (typeof force === 'string') {
       source = force;
       force = false;
@@ -337,8 +330,7 @@ class Selection {
     }
     this.update(source);
   }
-  update() {
-    let source = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : Emitter.sources.USER;
+  update(source = Emitter.sources.USER) {
     const oldRange = this.lastRange;
     const [lastRange, nativeRange] = this.getRange();
     this.lastRange = lastRange;
