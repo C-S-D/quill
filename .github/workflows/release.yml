@@ -29,9 +29,6 @@ jobs:
     steps:
       - name: Git checkout
         uses: actions/checkout@v4
-        with:
-          persist-credentials: true # needed: this workflow runs git push
-
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
